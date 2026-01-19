@@ -8,6 +8,7 @@ const MESSAGES = {
     BACK_BUTTON: "Back",
     
     ADD_BUTTON: "Add Note",
+    SAVE_BUTTON: "Save Notes",
     REMOVE_BUTTON: "Remove",
     LAST_SAVED: "Last saved:",
     

@@ -1,9 +1,8 @@
 // Writer page JavaScript
-// Manages note creation, removal, and auto-saving to localStorage
+// Manages note creation, removal, and manual saving to localStorage
 
 let notes = []; // Array to store Note instances
 let noteIdCounter = 0; // Counter for unique note IDs
-let saveInterval = null; // Interval for auto-saving
 
 // Initialize the writer page
 function initWriter() {
@@ -16,11 +15,14 @@ function initWriter() {
         addButton.addEventListener('click', addNewNote);
     }
     
-    // Start auto-save interval (every 2 seconds)
-    saveInterval = setInterval(saveNotesToStorage, 2000);
+    // Set up save button
+    const saveButton = document.getElementById('save-notes-btn');
+    if (saveButton) {
+        saveButton.addEventListener('click', handleSaveClick);
+    }
     
-    // Initial save
-    saveNotesToStorage();
+    // Display initial timestamp if notes exist
+    updateLastSavedTimeDisplay();
 }
 
 // Load existing notes from localStorage and populate the page
@@ -59,8 +61,6 @@ function addNewNote() {
     if (container) {
         const newNote = new Note(noteIdCounter++, '', container, removeNoteFromArray);
         notes.push(newNote);
-        // Save immediately when adding
-        saveNotesToStorage();
     }
 }
 
@@ -69,21 +69,26 @@ function removeNoteFromArray(noteId) {
     notes = notes.filter(note => note.id !== noteId);
 }
 
+// Handle save button click
+function handleSaveClick() {
+    saveNotesToStorage();
+    updateLastSavedTimeDisplay();
+}
+
 // Save all notes to localStorage
 function saveNotesToStorage() {
-    const notesData = notes.map(note => note.toObject());
-    localStorage.setItem(MESSAGES.STORAGE_KEY, JSON.stringify(notesData));
-    updateLastSavedTime();
-    
     // Remove notes that have been deleted from DOM
     notes = notes.filter(note => {
         const wrapper = document.querySelector(`[data-note-id="${note.id}"]`);
         return wrapper !== null;
     });
+    
+    const notesData = notes.map(note => note.toObject());
+    localStorage.setItem(MESSAGES.STORAGE_KEY, JSON.stringify(notesData));
 }
 
 // Update the last saved time display
-function updateLastSavedTime() {
+function updateLastSavedTimeDisplay() {
     const timeDisplay = document.getElementById('last-saved-time');
     if (timeDisplay) {
         const now = new Date();
